@@ -20,6 +20,19 @@ function instruments(c, vers) {
   return { note, souffle };
 }
 const BRUITAGES = {
+  // Deux gestes courts de clé à cliquet, sans musique en boucle.
+  atelier: (i,t) => {
+    for (const delai of [0,.24]) {
+      i.souffle(t+delai,.15,.058,1700,'bandpass',3800);
+      for (let j=0;j<4;j++) i.note(870+j*70,t+delai+j*.033,.028,.044,'triangle',{vers:480});
+    }
+    i.note(1280,t+.38,.15,.037,'sine');
+  },
+  outil: (i,t) => {
+    i.souffle(t,.045,.085,2400,'bandpass');
+    i.note(430,t,.06,.076,'triangle',{vers:155});
+    i.note(1520,t+.036,.096,.033,'sine');
+  },
   ok: (i, t) => { i.note(hz(83), t, .1, .1, 'square'); i.note(hz(88), t + .07, .34, .1, 'square', { loin: .4 }); i.note(hz(100), t + .07, .25, .05, 'sine'); },
   saut: (i, t) => { i.note(230, t, .2, .16, 'triangle', { vers: 620 }); i.souffle(t, .1, .03, 1800); },
   pop: (i, t) => { i.note(420, t, .12, .2, 'sine', { vers: 1250 }); i.souffle(t, .05, .08, 3000); },
@@ -70,10 +83,10 @@ function manette(boite, { stick, boutons }) {
     + `<div class="actions">${boutons.map(([k, t]) => `<button data-k="${k}">${t}</button>`).join('')}</div>`;
   boite.append(zone);
   let sx = 0, sy = 0, dir = 0;
-  const maj = () => { const t = (...l) => l.some(x => touches.has(x)); e.x = borne(sx + dir + (t('ArrowRight', 'KeyD') ? 1 : 0) - (t('ArrowLeft', 'KeyA') ? 1 : 0), -1, 1); e.y = borne(sy + (t('ArrowUp', 'KeyW') ? 1 : 0) - (t('ArrowDown', 'KeyS') ? 1 : 0), -1, 1); e.saut = t('Space', 'b-saut'); e.act = t('KeyE', 'b-act'); };
-  addEventListener('keydown', v => { if (/^(Arrow|Space)/.test(v.code)) v.preventDefault(); touches.add(v.code); maj(); }, o);
+  const maj = () => { const t = (...l) => l.some(x => touches.has(x)); e.x = borne(sx + dir + (t('ArrowRight', 'KeyD') ? 1 : 0) - (t('ArrowLeft', 'KeyA') ? 1 : 0), -1, 1); e.y = borne(sy + (t('ArrowUp', 'KeyW') ? 1 : 0) - (t('ArrowDown', 'KeyS') ? 1 : 0), -1, 1); e.saut = t('Space', 'b-saut') || (stick === 'fleches' && t('ArrowUp','KeyW')); e.act = t('KeyE', 'b-act'); };
+  addEventListener('keydown', v => { if (/^(Arrow|Space)/.test(v.code)) v.preventDefault(); if (stick === 'fleches' && !v.repeat && ['ArrowUp','KeyW','Space'].includes(v.code)) e.bondDemande = true; touches.add(v.code); maj(); }, o);
   addEventListener('keyup', v => { touches.delete(v.code); maj(); }, o);
-  addEventListener('blur', () => { touches.clear(); sx = sy = dir = 0; maj(); }, o);
+  addEventListener('blur', () => { touches.clear(); e.bondDemande = false; sx = sy = dir = 0; maj(); }, o);
   const tenir = (b, oui, non) => { b.addEventListener('pointerdown', v => { v.preventDefault(); try { b.setPointerCapture(v.pointerId); } catch { /* sans capture */ } oui(v); maj(); }, o); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, () => { non(); maj(); }, o); };
   for (const b of $$('[data-k]', zone)) tenir(b, () => touches.add('b-' + b.dataset.k), () => touches.delete('b-' + b.dataset.k));
   for (const b of $$('[data-dir]', zone)) tenir(b, () => { dir = +b.dataset.dir; }, () => { if (dir === +b.dataset.dir) dir = 0; });

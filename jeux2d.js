@@ -20,14 +20,14 @@ function jeuPlateforme(boite, n, cfg, hud, fin) {
     if (!fini) {
       temps -= dt; hud.temps(temps); if (temps <= 0) { fini = true; fin(false, 'Le temps est écoulé.'); }
       p.vx += (e.x * (dif ? 270 : 230) - p.vx) * Math.min(1, dt * 22); if (Math.abs(e.x) > .1) p.sens = Math.sign(e.x);
-      if (e.saut && !appui) p.bond = .13; appui = e.saut; p.bond -= dt;
-      if (!dif && p.sol && Math.abs(e.x) > .1) { // facile : il saute tout seul devant un trou, une marche ou un piquant
+      if (e.bondDemande || (e.saut && !appui)) p.bond = .17; e.bondDemande = false; appui = e.saut; p.bond -= dt;
+      if (!dif && p.sol && p.bond <= 0 && Math.abs(e.x) > .1) { // facile : il saute tout seul devant un trou, une marche ou un piquant
         const a = p.a + p.sens * 34, pied = p.b + 24; const vide = !sol.some(s => a > s.a && a < s.a + s.l && Math.abs(s.b - pied) < 6), mur = sol.some(s => !s.fin_ && a > s.a && a < s.a + s.l && s.b < pied - 8 && s.b + s.h > pied - 8), pique = betes.some(b => !b.ko && b.a != null && Math.abs(b.b - pied) < 20 && (b.a - p.a) * p.sens > 0 && (b.a - p.a) * p.sens < 86);
         if (vide || mur || pique) { p.vy = -590; p.sol = false; p.auto = true; son('saut'); } } marge = p.sol ? .1 : marge - dt;
-      if (p.bond > 0 && marge > 0) { p.vy = -760; p.sol = false; p.auto = false; p.bond = marge = 0; son('saut'); } if (!e.saut && !p.auto && p.vy < -300) p.vy = -300;
-      p.vy = Math.min(900, p.vy + G * dt); p.a = Math.max(20, p.a + p.vx * dt);
+      if (p.bond > 0 && (marge > 0 || (p.auto && p.vy < -270))) { p.vy = -790; p.sol = false; p.auto = false; p.bond = marge = 0; son('saut'); }
+      const ancienVy = p.vy; p.vy = Math.min(900, p.vy + G * dt); p.a = Math.max(20, p.a + p.vx * dt);
       for (const s of sol) if (!s.fin_ && p.b + 22 > s.b + 6 && p.b - 18 < s.b + s.h && p.a + 17 > s.a && p.a - 17 < s.a + s.l) p.a = p.a < s.a + s.l / 2 ? s.a - 17 : s.a + s.l + 17;
-      const av = p.b + 24; p.b += p.vy * dt; p.sol = false;
+      const av = p.b + 24; p.b += (ancienVy + p.vy) * .5 * dt; p.sol = false;
       for (const s of sol) if (p.vy >= 0 && av <= s.b + 8 && p.b + 24 >= s.b && p.a + 14 > s.a && p.a - 14 < s.a + s.l) { p.b = s.b - 24; p.vy = 0; p.sol = true; if (!s.fin_ && p.a > s.a + 20 && p.a < s.a + s.l - 20) sur = [p.a, p.b]; }
       if (p.b > T * 6) { if (dif === 2) aie(); p.a = sur[0]; p.b = sur[1] - 30; p.vx = p.vy = 0; }
       invul -= dt;
@@ -49,4 +49,90 @@ function jeuPlateforme(boite, n, cfg, hud, fin) {
     x.restore();
   });
   return () => { arret(); m.stop(); v.stop(); };
+}
+
+// Flipper Pop : cibles chromatiques et palettes à impulsion.
+function jeuFlipper(boite,n,cfg,hud,fin) {
+  const v=toile(boite), x=v.x, random=hasard(779*n), couleurs=['#ff448b','#2aeaff','#ffbb38','#ab86ff'], formes=['♥','◆','★','✦'];
+  const touches=new Map(), touchesClavier=new Set(), effets=[], cibles=[], barre=[0,0];
+  const nb=3+(n>=4?1:0), objectif=2+Math.min(6,Math.floor((n-1)/2))+cfg.diff;
+  let vies=5-cfg.diff, score=0, fini=false, pause=.65, impulsion=0;
+  let X=200,Y=344,U=0,V=0;
+  const lancer=()=>{X=200;Y=344;U=(random()-.5)*380;V=-590;pause=.55};
+  for(let i=0;i<9;i++){
+    const rang=i/3|0, col=i%3;
+    cibles.push({a:90+110*col+(rang===1?20:-10)*(n%2?1:-1),b:102+87*rang+(col===1?17:0),teinte:(i+n)%nb,off:0});
+  }
+  const chaines=Array(nb).fill(0);
+  const ligne=(a,b,c,d,e,f)=>{x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.lineWidth=e;x.strokeStyle=f;x.stroke()};
+  const bille=(a,b,r,c)=>{const g=x.createRadialGradient(a-r*.35,b-r*.42,0,a,b,r);g.addColorStop(0,'#fff');g.addColorStop(.33,c);g.addColorStop(1,'#291956');rond(x,a,b,r,g)};
+  const rebond=(a,b,c,d,r,k=0)=>{
+    const dx=c-a,dy=d-b,l=dx*dx+dy*dy,t=l?borne(((X-a)*dx+(Y-b)*dy)/l,0,1):0;
+    let u=X-a-t*dx,w=Y-b-t*dy,z=Math.hypot(u,w);
+    if(z>=r+10||z<.0001)return false;
+    u/=z;w/=z;X+=u*(r+10-z);Y+=w*(r+10-z);
+    const p=U*u+V*w;if(p>=0&&!k)return false;
+    U+=(-1.91*p+k)*u;V+=(-1.91*p+k)*w;
+    return true;
+  };
+  const rails=[[18,408,98,480],[382,408,302,480],[18,116,76,45],[382,116,324,45]];
+  const palette=i=>{const s=i?-1:1,a=i?302:98,ang=.42-barre[i]*.96;return [a,480,a+s*89*Math.cos(ang),480+89*Math.sin(ang)]};
+  function avance(dt){
+    if(fini)return;
+    for(const c of cibles)c.off=Math.max(0,c.off-dt);
+    const force=barre.map((b,i)=>{
+      const actif=touchesClavier.has(i)||[...touches.values()].includes(i);
+      barre[i]=borne(b+dt*(actif?14:-9),0,1);return barre[i]>b;
+    });
+    if(pause>0){pause-=dt;return}
+    V+=730*dt;X+=U*dt;Y+=V*dt;impulsion+=dt;
+    if(X<28||X>372){X=borne(X,28,372);U=X<200?Math.abs(U):-Math.abs(U)}
+    if(Y<53){Y=53;V=Math.abs(V)}
+    for(const rail of rails)rebond(...rail,6);
+    for(let i=0;i<2;i++){
+      if(rebond(...palette(i),10,force[i]?260:0)&&force[i]){
+        V=-680;U=(200-X)*2.1+(random()-.5)*260;son('saut');
+      }
+    }
+    for(const c of cibles)if(!c.off&&rebond(c.a,c.b,c.a,c.b,27,90)){
+      c.off=.38;const j=c.teinte;chaines[j]++;son('pop');
+      const triple=chaines[j]===3;
+      if(triple){chaines[j]=0;score++;hud.score(score,objectif);son('ok')}
+      for(let k=0;k<(triple?30:8);k++)effets.push({a:c.a,b:c.b,u:random()*360-180,w:random()*360-180,t:.4,j});
+      if(score>=objectif){fini=true;son('gagne');fin(true);return}
+    }
+    const vitesse=Math.hypot(U,V);if(vitesse>790){U*=790/vitesse;V*=790/vitesse}
+    if(impulsion>1.3&&vitesse<55){U+=X<200?95:-95;impulsion=0}
+    if(Y>580){hud.vies(--vies);son('aie');if(!vies){fini=true;fin(false,'Plus de billes. À toi de retenter !')}else lancer()}
+  }
+  function dessine(dt){
+    const e=Math.min(v.l/400,Math.max(1,v.h-94)/570);
+    x.fillStyle='#090c26';x.fillRect(0,0,v.l,v.h);x.save();x.translate((v.l-400*e)/2,76+(v.h-94-570*e)/2);x.scale(e,e);
+    x.lineCap='round';x.textAlign='center';x.textBaseline='middle';
+    const fond=x.createLinearGradient(0,0,400,570);fond.addColorStop(0,'#232065');fond.addColorStop(.55,'#10173c');fond.addColorStop(1,'#480e52');x.fillStyle=fond;x.fillRect(12,40,376,520);
+    for(let i=0;i<12;i++)ligne(18,60+i*38,382,60+i*38,1,'#ffffff14');
+    for(let j=0;j<nb;j++){
+      const a=200+(j-(nb-1)/2)*90;
+      for(let k=0;k<3;k++){rond(x,a+k*17-17,20,7,couleurs[j]);if(k>=chaines[j])rond(x,a+k*17-17,20,5,'#121734')}
+    }
+    for(const p of [...rails,[18,113,18,408],[382,113,382,408],[76,45,324,45]]){
+      ligne(...p,13,'#5364ac');ligne(...p,4,'#70f9ff')
+    }
+    for(const c of cibles){
+      const col=couleurs[c.teinte];x.globalAlpha=c.off?.3:1;
+      rond(x,c.a,c.b+4,30,'#090d2b');rond(x,c.a,c.b,29,col);bille(c.a,c.b,26,col);
+      x.fillStyle='#191135';x.font='bold 24px sans-serif';x.fillText(formes[c.teinte],c.a,c.b+2);x.globalAlpha=1;
+    }
+    for(let i=0;i<2;i++){const p=palette(i);ligne(...p,23,'#0c1027');ligne(...p,18,i?'#ff3888':'#12cfff');ligne(...p,5,'#fff');bille(p[0],p[1],11,'#e3efff')}
+    for(let i=effets.length-1;i>=0;i--){const f=effets[i];f.a+=f.u*dt;f.b+=f.w*dt;f.t-=dt;if(f.t<=0)effets.splice(i,1);else rond(x,f.a,f.b,9*f.t,couleurs[f.j])}
+    bille(X,Y,11,'#d7faff');x.fillStyle='#fff';x.font='bold 15px sans-serif';x.fillText('◀  GAUCHE',82,536);x.fillText('DROITE  ▶',318,536);x.restore()
+  }
+  const controle=(ev,on)=>{if(!['ArrowLeft','ArrowRight'].includes(ev.key))return;ev.preventDefault();const i=+(ev.key==='ArrowRight');if(on)touchesClavier.add(i);else touchesClavier.delete(i)};
+  const clavier=e=>controle(e,true),relache=e=>controle(e,false),reset=()=>{touches.clear();touchesClavier.clear()};
+  v.c.style.touchAction='none';v.c.onpointerdown=e=>{v.c.setPointerCapture(e.pointerId);touches.set(e.pointerId,+(e.clientX-v.c.getBoundingClientRect().left>v.l/2))};
+  v.c.onpointerup=v.c.onpointercancel=v.c.onlostpointercapture=e=>touches.delete(e.pointerId);
+  window.addEventListener('keydown',clavier);window.addEventListener('keyup',relache);window.addEventListener('blur',reset);
+  hud.consigne('Touche trois fois la même couleur');hud.vies(vies);hud.score(0,objectif);lancer();
+  const stop=boucle(dt=>{for(let i=0;i<6;i++)avance(dt/6);if(!fini)dessine(dt)});
+  return ()=>{stop();v.stop();v.c.remove();window.removeEventListener('keydown',clavier);window.removeEventListener('keyup',relache);window.removeEventListener('blur',reset)};
 }

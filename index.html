@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Level Up</title>
-<meta name="claude:search" content="Level Up est un jeu de missions du quotidien pour les enfants de 6 à 12 ans. Chaque vraie tâche faite (dents, habits, devoirs) se prouve en photo et ouvre un niveau de jeu. Trois mondes selon l'âge : plateforme, cubes en 3D, île d'aventure. Un espace parent avec code sert à valider les photos et à fixer la récompense du mois.">
+<meta name="description" content="Level Up propose six jeux, des missions validées par un parent et un mode jeu libre.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone-180.png"><meta name="apple-mobile-web-app-title" content="Level Up"><meta name="theme-color" content="#1746b8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Barlow+Condensed:ital,wght@0,600;1,800&family=Lilita+One&family=Russo+One&display=swap">
@@ -24,6 +24,37 @@ body[data-m="5"] .decor .art{opacity:.9}
 body[data-m="5"] .decor .tete h1{color:white;text-shadow:0 3px 4px #07162f,0 0 12px #07162f}
 body[data-m="5"] .choix-monde button{border-color:#263956}
 body[data-m="5"] .choix-monde [aria-pressed=true]{border-color:#e42c45}
+
+/* Reflets en acier bleuté, avec les couleurs propres à chaque monde. */
+#vue .tete,#vue .tete>div{flex-wrap:wrap}
+#vue .tete>div{display:flex;gap:6px}
+#vue .tete [data-a="parent"]{white-space:nowrap}
+body[data-m="2"]{--fond:#92dbef;--sol:#177a86;--carte:#f4fcff;--encre:#102946;--accent:#bb214d}
+body[data-m="2"] .decor .art{filter:saturate(1.38) contrast(1.1)}
+#vue :is(.monde,.choix-monde button,.b,.pas),#parent :is(.b,.onglets button),#mission.garage .b{
+ background-image:linear-gradient(166deg,#ffffff42,transparent 35%,#12294a12 52%,transparent 54%,#ffffff18);
+ border-top-color:#ffffff92;
+}
+#vue .tete .b.clair{
+ background:linear-gradient(175deg,#fff 0%,#c2d3e7 46%,#a2bbd4 49%,#e0edf8 95%);
+ color:#102641;border:2px solid #e7f6ff;box-shadow:0 3px 0 #465974,0 5px 10px #09193240
+}
+#vue .choix-monde button[aria-pressed=true]{border-color:var(--accent)}
+#vue .age-monde{background:linear-gradient(#fff,#bfd6eb);color:#152f50}
+@media(max-width:580px){
+ #vue .tete .b{font-size:16px;padding-inline:10px;min-height:44px}
+ #vue .tete>div{margin-left:auto}
+}
+:is(#vue,#parent,#accueil,#mission) :is(button,a,select,input):focus-visible{outline:3px solid #00cdea;outline-offset:3px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ :is(#vue,#parent,#accueil,#mission) :is(button,a,select,input):enabled,
+ :is(#vue,#parent,#accueil,#mission) a[href]{transition:translate .16s ease,filter .16s ease}
+ :is(#vue,#parent,#accueil,#mission) :is(button:enabled,a[href],select:enabled,input:enabled):hover{
+ translate:0 -2px;filter:brightness(1.07) drop-shadow(0 3px 3px #18396540);cursor:pointer}
+ :is(#vue,#parent,#accueil,#mission) input:not([type=checkbox]):hover{cursor:text}
+ :is(#vue,#parent,#accueil,#mission) button:enabled:active{translate:0 1px}
+}
+body[data-m="7"]{--fond:#221444;--sol:#0a1028;--encre:#fff;--carte:#342463;--accent:#54efff;--sur:#171133;--titre:"Russo One"} .monde.m7 span{background:#21154c;color:white} [data-m="7"] #jeu canvas{touch-action:none}
 </style></head><body data-m="3">
 <style>
 .page{max-width:1000px;margin:auto;padding:18px 16px 40px}.tete{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:14px}.tete div{display:flex;gap:8px}

@@ -1,6 +1,6 @@
 # Level Up
 
-Un jeu pour les enfants de 6 à 12 ans. On joue quelques niveaux, puis une vraie mission (se laver les dents, faire ses devoirs) rend le jeu libre. L'enfant envoie une photo de ce qu'il a fait, et le parent valide.
+Un jeu pour les enfants de 6 à 12 ans. On joue quelques niveaux, puis une vraie mission (se laver les dents, faire ses devoirs) rend le jeu libre. Le parent vérifie directement la mission et la valide dans son espace protégé. Seules les missions validées rapportent des points.
 
 "Projet imaginé et conçu par Morgane, codé avec l'aide de Claude."
 
