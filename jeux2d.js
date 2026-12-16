@@ -45,7 +45,7 @@ function jeuPlateforme(boite, n, cfg, hud, fin) {
     for (const u of lucioles) if (!u.ok) { const b = u.b + Math.sin(t * 3 + u.a) * 5; rond(x, u.a, b, 20, '#fff2a050'); rond(x, u.a, b, 10, '#ffe14d'); rond(x, u.a - 3, b - 3, 3.5, '#fff'); x.fillStyle = '#ffffffb0'; x.beginPath(); x.ellipse(u.a - 11, b - 8, 8, 4, .6 + Math.sin(t * 30) * .3, 0, 7); x.ellipse(u.a + 11, b - 8, 8, 4, -.6 - Math.sin(t * 30) * .3, 0, 7); x.fill(); }
     for (const b of betes) if (!b.ko && b.a != null) { x.fillStyle = '#3a2350'; x.beginPath(); for (let k = 0; k <= 6; k++) { const q = Math.PI + k * Math.PI / 6; x.lineTo(b.a + Math.cos(q) * 22, b.b - 8 + Math.sin(q) * 24); x.lineTo(b.a + Math.cos(q + .26) * 33, b.b - 10 + Math.sin(q + .26) * 34); } x.fill(); boiteR(x, b.a - 24, b.b - 18, 48, 18, 9, '#e8664f'); rond(x, b.a - 8, b.b - 13, 5, '#fff'); rond(x, b.a + 8, b.b - 13, 5, '#fff'); rond(x, b.a - 7, b.b - 12, 2.5, '#111'); rond(x, b.a + 9, b.b - 12, 2.5, '#111'); }
     const allume = pris >= requis; x.fillStyle = '#4a2f27'; x.fillRect(but + 18, -118, 9, 118); boiteR(x, but + 18, -124, 46, 8, 4, '#4a2f27'); if (allume) rond(x, but + 56, -92, 46, '#ffe14d55'); boiteR(x, but + 40, -114, 32, 42, 10, allume ? '#ffe14d' : '#8d97a5'); boiteR(x, but + 44, -120, 24, 8, 3, '#2d1d18');
-    if (invul <= 0 || t * 12 % 2 > 1) pixo(x, p.a, p.b - 2, 20, cfg.couleur, t, { jambes: p.sol ? Math.abs(p.vx) / 300 || .01 : .6, sens: p.sens, content: invul <= 0 });
+    if (invul <= 0 || t * 12 % 2 > 1) squishy(x, p.a, p.b - 2, 21, cfg.perso, cfg.couleur, t, { vy: p.vy, jambes: p.sol ? Math.abs(p.vx) / 300 || .01 : .6, sens: p.sens, content: invul <= 0 });
     x.restore();
   });
   return () => { arret(); m.stop(); v.stop(); };

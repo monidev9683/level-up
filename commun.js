@@ -27,6 +27,8 @@ const BRUITAGES = {
   laser: (i, t) => { i.note(980, t, .2, .07, 'sawtooth', { vers: 150, filtre: 4200, ecart: 14 }); i.note(140, t, .14, .22, 'sine', { vers: 60 }); i.souffle(t + .02, .12, .08, 2600, 'bandpass'); },
   turbo: (i, t) => { i.souffle(t, .55, .16, 500, 'bandpass', 5200); i.note(110, t, .5, .09, 'sawtooth', { vers: 440, filtre: 1800, ecart: 9 }); },
   aie: (i, t) => { i.note(330, t, .34, .14, 'square', { vers: 82, filtre: 1600 }); i.souffle(t, .14, .12, 700, 'lowpass'); },
+  klaxon: (i, t) => { for (const k of [0, .17]) { i.note(392, t + k, .13, .09, 'square', { filtre: 2400 }); i.note(494, t + k, .13, .09, 'square', { filtre: 2400 }); } },
+  alerte: (i, t) => { for (let k = 0; k < 4; k++) i.note(k % 2 ? 620 : 880, t + k * .22, .24, .12, 'square', { filtre: 2600 }); },
   perdu: (i, t) => [67, 64, 60].forEach((n, k) => i.note(hz(n), t + k * .16, .36, .13, 'triangle', { loin: .3 })),
   gagne: (i, t) => { [72, 76, 79, 84].forEach((n, k) => i.note(hz(n), t + k * .09, .24, .11, 'square', { loin: .3 })); [72, 76, 79, 88].forEach(n => i.note(hz(n), t + .4, .95, .08, 'triangle', { loin: .5 })); i.souffle(t + .4, .8, .05, 6500); }
 };
@@ -39,7 +41,9 @@ const MUSIQUES = {
   4: { bpm: 134, accords: [[52, 55, 59], [52, 55, 59], [48, 52, 55], [50, 54, 57], [52, 55, 59], [55, 59, 62], [48, 52, 55], [47, 50, 54]], chant: '4.......7...6...4.......2...4...5.......4...2...3.......5...3...4...4...7.......9...8...6...4...5.......7...5...3.......3.2.1...', // Storm Rush : électro, plus sombre
     pas(i, m, p, t, d, n) { const a = this.accords[m]; if ('1..1..1.1..1..11'[p] === '1') i.note(hz(a[0] - 12), t, d * 1.6, .17, 'sawtooth', { filtre: 620 + 420 * Math.sin((m * 16 + p) / 10), ecart: 11 }); if (p % 4 === 0) i.note(165, t, .22, .38, 'sine', { vers: 40 }); if (p % 8 === 4) i.souffle(t, .2, .16, 1800, 'bandpass'); i.souffle(t, p % 4 === 2 ? .09 : .03, p % 4 === 2 ? .06 : .022, 9000); if (p === 0 || p === 6 || p === 10) a.forEach(q => i.note(hz(q + 12), t, .2, .024, 'sawtooth', { filtre: 3000, ecart: 10, loin: .4 })); if (n != null) i.note(hz(n + 12), t, .34, .042, 'sawtooth', { filtre: 4200, loin: .5, ecart: 6 }); } }
 };
-const GAMME = { 2: [60, 62, 64, 65, 67, 69, 71, 72, 74, 76], 3: [69, 71, 72, 74, 76, 77, 79, 81, 83, 84], 4: [64, 66, 67, 69, 71, 72, 74, 76, 78, 79] };
+MUSIQUES[5] = { ...MUSIQUES[3], bpm: 132, accords: [[60, 64, 67], [67, 71, 74], [65, 69, 72], [67, 71, 74], [60, 64, 67], [57, 60, 64], [65, 69, 72], [67, 71, 74]], chant: '4...4.5.7...4...6...6.7.8.......5...5.6.7...5...6.4.2...........4...4.5.7...9...7...5.4.2.......5...7...5...4...2...4...........' }; // les voitures
+MUSIQUES[6] = { ...MUSIQUES[3], bpm: 108, accords: [[65, 69, 72], [67, 71, 74], [64, 67, 71], [69, 72, 76], [65, 69, 72], [67, 71, 74], [60, 64, 67], [60, 64, 67]], chant: '2.4...5.4.2.....4.5...6.5.4.....4...7...6...4...5.4.2...........2.4...5.4.2.....6...7...9...7...7...5...4...2...3...............' }; // la mode
+const GAMME = { 5: [67, 69, 72, 74, 76, 77, 79, 81, 84, 86], 6: [69, 71, 72, 74, 76, 77, 79, 81, 83, 84], 2: [60, 62, 64, 65, 67, 69, 71, 72, 74, 76], 3: [69, 71, 72, 74, 76, 77, 79, 81, 83, 84], 4: [64, 66, 67, 69, 71, 72, 74, 76, 78, 79] };
 function jouerPas(inst, k, pas, t) { const z = MUSIQUES[k], x = z.chant[pas % 128]; z.pas(inst, (pas >> 4) % 8, pas % 16, t, 15 / z.bpm, /\d/.test(x) && (pas / 128 | 0) % 2 === 0 ? GAMME[k][+x] : null); }
 function preparerSon() {
   if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); const c = audio.createDynamicsCompressor(); c.connect(audio.destination); sortie = audio.createGain(); sortie.connect(c); orchestre = instruments(audio, sortie); }
