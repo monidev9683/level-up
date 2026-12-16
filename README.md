@@ -1,0 +1,12 @@
+# Level Up
+
+Un jeu pour les enfants de 6 à 12 ans. On joue quelques niveaux, puis une vraie mission (se laver les dents, faire ses devoirs) débloque la suite. L'enfant envoie une photo de ce qu'il a fait, et le parent valide.
+
+"Projet imaginé et conçu par Morgane, codé avec l'aide de Claude."
+
+- **Trois mondes** : la forêt des lucioles (6 à 8 ans), Cubéo en 3D (8 à 10 ans), Storm Rush en 3D (10 à 12 ans)
+- **Espace parent** avec un code : missions, points, récompense du mois, temps de jeu, difficulté
+- **Données** : tout reste dans le téléphone (`localStorage`). Il n'y a pas encore de serveur : la validation se fait sur le même téléphone
+- **Technique** : HTML, CSS, JavaScript et [three.js](https://threejs.org) (licence MIT)
+
+Pour l'essayer : `python3 -m http.server 8080`
