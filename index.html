@@ -58,6 +58,12 @@ label.b{display:inline-flex;align-items:center;justify-content:center;cursor:poi
 #parent .rang{justify-content:flex-start}#parent .b{font-size:18px}#note{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20;background:#1d2b4f;color:#fff;padding:12px 20px;border-radius:14px;width:max-content;max-width:calc(100vw - 32px);text-align:center;border:3px solid #fff}
 </style>
 <section id="parent" class="plein" hidden aria-label="Espace parent"></section>
+<style>
+#accueil{z-index:12}#mission.devant{z-index:13}#accueil{background:linear-gradient(#1746b8,#12b5c9)}#accueil .dedans{max-width:520px;margin:auto;padding:24px 20px 40px;display:grid;gap:14px;justify-items:center;text-align:center}#accueil canvas{width:150px;height:150px}#accueil .texte{background:#fff;color:#1d2b4f;border-radius:16px;padding:16px;text-align:left;display:grid;gap:10px}
+.jours{display:flex;flex-wrap:wrap;gap:8px}#parent .jours label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:2px solid #9aa3b8;border-radius:10px}
+.idees{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px}.idee{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:56px;padding:6px;border:2px solid #cdd3e0;border-radius:12px;font-weight:700}.idee .ic{width:44px;height:44px;border-radius:10px;background:#8fd3ff;display:grid;place-items:center}.idee svg{width:32px}.idee:disabled{opacity:.4}
+</style>
+<section id="accueil" class="plein" hidden aria-label="Bienvenue"></section>
 <div id="note" role="status" hidden></div>
 <script src="installer.js"></script><script src="commun.js"></script><script src="jeux2d.js"></script>
 <script src="three.min.js" defer></script><script src="jeux3d.js" defer></script><script src="app.js" defer></script>
