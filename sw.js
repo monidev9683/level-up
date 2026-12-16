@@ -1,5 +1,5 @@
 // Réseau d'abord, copie locale si on est hors ligne.
-const CACHE = 'levelup-5', FICHIERS = ['./', 'index.html', 'installer.js', 'commun.js', 'jeux2d.js', 'three.min.js', 'jeux3d.js', 'app.js', 'explication.mp3', 'icon.svg', 'icone-180.png', 'icone-192.png', 'icone-512.png', 'icone-pleine-512.png', 'manifest.webmanifest'];
+const CACHE = 'levelup-9', FICHIERS = ['./', 'index.html', 'installer.js', 'commun.js', 'jeux2d.js', 'three.min.js', 'jeux3d.js', 'app.js', 'explication.mp3', 'regle.mp3', 'heure.mp3', 'aide-2.mp3', 'aide-3-0.mp3', 'aide-3-1.mp3', 'aide-3-2.mp3', 'aide-3-3.mp3', 'aide-4-0.mp3', 'aide-4-1.mp3', 'aide-4-2.mp3', 'aide-4-3.mp3', 'icon.svg', 'icone-180.png', 'icone-192.png', 'icone-512.png', 'icone-pleine-512.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('levelup-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
