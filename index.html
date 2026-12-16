@@ -17,6 +17,13 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .b{font-family:var(--titre),sans-serif;font-size:20px;font-weight:700;min-height:52px;padding:10px 22px;border-radius:var(--r);background:var(--accent);color:var(--sur);box-shadow:0 5px 0 rgba(0,0,0,.25)}.b:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.25)}.b:disabled{opacity:.45;cursor:default}
 .b.clair{background:var(--carte);color:var(--encre)}.b.vert{background:var(--ok)}.lien{text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:8px 4px;font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.age-monde{display:inline-block;font:700 clamp(11px,2.7vw,14px)/1.35 var(--texte),sans-serif;padding:2px 6px;border-radius:12px;background:#e4efff;color:#142744;margin:3px auto}
+.choix-monde button{min-width:0}
+body[data-m="5"] .decor .art{opacity:.9}
+body[data-m="5"] .decor .tete h1{color:white;text-shadow:0 3px 4px #07162f,0 0 12px #07162f}
+body[data-m="5"] .choix-monde button{border-color:#263956}
+body[data-m="5"] .choix-monde [aria-pressed=true]{border-color:#e42c45}
 </style></head><body data-m="3">
 <style>
 .page{max-width:1000px;margin:auto;padding:18px 16px 40px}.tete{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:14px}.tete div{display:flex;gap:8px}
@@ -91,7 +98,7 @@ body:is([data-m="3"],[data-m="4"]) #vue :is(h2,.pas:not(.jeu) b,.but b,.b.clair)
 body[data-m="3"] #vue :is(.pas.fait,.b.clair,.pas.fait small){color:#e6e2f4}body[data-m="4"] #vue :is(.pas.fait,.b.clair){color:#d9e0e9}
 </style>
 <style>
-body[data-m="5"]{--fond:#ffcf3f;--sol:#4a5160;--encre:#22252e;--carte:#fff;--accent:#e4322b;--r:14px;--titre:'Lilita One'}body[data-m="5"] :is(h1,h2,h3,.gros){font-weight:400}.monde.m5 span{background:#22252e;color:#fff}.monde.m6 span{background:#4b2f8f;color:#fff}.m5{border-radius:14px}.m6{border-radius:22px}
+body[data-m="5"]{--fond:#dceaff;--sol:#9fb6cf;--encre:#101e36;--carte:#fff;--accent:#c51e38;--r:14px;--titre:'Lilita One'}body[data-m="5"] :is(h1,h2,h3,.gros){font-weight:400}.monde.m5 span{background:#22252e;color:#fff}.monde.m6 span{background:#4b2f8f;color:#fff}.m5{border-radius:14px}.m6{border-radius:22px}
 body[data-m="6"]{--fond:#cdbcff;--sol:#8f6fe8;--encre:#2a1840;--carte:#fff;--accent:#c81f6e;--r:22px}
 .choix-monde{display:flex;flex-wrap:wrap}.choix-monde button{flex:1 1 30%}@media(min-width:700px){.choix-monde button{flex-basis:0}}
 #mission.garage{background:var(--encre)}body[data-m="3"] #mission.garage{background:#1a0d50}.garage .dedans{max-width:620px!important;gap:12px!important}.garage .plateau{width:100%!important;height:min(34vh,290px)!important;border-radius:var(--r);position:sticky;top:8px;z-index:2}.options{width:100%;display:grid;gap:10px;justify-items:center}.garage h3{color:#fff}.choix .b{font-size:17px;min-height:48px;padding:8px 16px}.choix [aria-pressed=true]{background:var(--accent)!important;color:var(--sur)!important}

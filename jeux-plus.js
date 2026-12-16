@@ -47,7 +47,22 @@ function herosCubes(type, couleur) {
 function plateau(canvas, { haut = 1, dist = 4.2, fond = '#2a1873', tourne = null } = {}) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.setSize(canvas.clientWidth || 320, canvas.clientHeight || 220, false);
   const s = new THREE.Scene(); s.background = new THREE.Color(fond); const cam = new THREE.PerspectiveCamera(36, (canvas.clientWidth || 320) / (canvas.clientHeight || 220), .1, 50), l = new THREE.DirectionalLight('#fff', .75); l.position.set(3, 6, 4); s.add(new THREE.HemisphereLight('#ffffff', '#9aa0b8', .72), l); cam.position.set(0, haut + 1.1, dist); cam.lookAt(0, haut, 0);
-  const socle = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2, .12, 40), new THREE.MeshLambertMaterial({ color: new THREE.Color(fond).lerp(new THREE.Color('#fff'), .22) })); socle.position.y = -.07; s.add(socle); let o = null;
+  const socle = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2, .12, 40), new THREE.MeshLambertMaterial({ color: new THREE.Color(fond).lerp(new THREE.Color('#fff'), .22) })); socle.position.y = -.07; s.add(socle);
+  if (fond === '#3b4a63') {
+    socle.visible = false;
+    const dalle = (x,y,z,largeur,hauteur,longueur,color) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(largeur,hauteur,longueur),new THREE.MeshLambertMaterial({color}));
+      m.position.set(x,y,z); s.add(m);
+    };
+    dalle(0,-.12,0,36,.22,24,'#354159');
+    for (const cote of [-1,1]) {
+      dalle(cote*2.35,.005,0,.09,.01,20,'#ffffff');
+      for(let j=0;j<16;j++) dalle(cote*2.8,.01,j-10,.65,.04,1,j%2?'#ffffff':'#fa3542');
+    }
+    for(let i=0;i<32;i++) for(let j=0;j<3;j++)
+      dalle((i-15.5)*.6,1+j*.6,-5,.6,.6,.2,(i+j)%2?'#17233b':'#f1f7ff');
+  }
+  let o = null;
   const jeter = q => { s.remove(q); q.traverse(k => { k.geometry?.dispose(); for (const m of [].concat(k.material || [])) m.dispose(); }); };
   const arret = boucle((dt, t) => { if (!canvas.isConnected) { fin(); return; } if (o) o.rotation.y = tourne == null ? Math.sin(t * .9) * .95 : tourne + t * .6; r.render(s, cam); }), fin = () => { arret(); if (o) jeter(o); r.dispose(); r.forceContextLoss?.(); };
   return { montrer(q) { if (o) jeter(o); o = q; s.add(q); }, stop: fin };
@@ -84,13 +99,18 @@ function voiture(o = {}) {
   return { g, roues, caisse: P };
 }
 // Courses : [ciel, herbe, herbe 2, route, bords, bords 2, décor]
-const CIRCUITS = [['#8fd8ff', '#7fd05c', '#70c34e', '#59606e', '#f04438', '#ffffff', 'arbre'], ['#86e2f6', '#f7dd9c', '#f1d189', '#6d7482', '#ff7a59', '#ffffff', 'palmier'], ['#ffd0ea', '#ffb9dc', '#ffc9e4', '#8a6bd1', '#ffffff', '#ff5fae', 'sucette'], ['#1a1d47', '#26326e', '#202a5e', '#31364f', '#3dffd2', '#ff4df3', 'neon']];
+const CIRCUITS = [['#96c9ff', '#567998', '#6686a4', '#364356', '#f04438', '#ffffff', 'arbre'], ['#86e2f6', '#f7dd9c', '#f1d189', '#6d7482', '#ff7a59', '#ffffff', 'palmier'], ['#ffd0ea', '#ffb9dc', '#ffc9e4', '#8a6bd1', '#ffffff', '#ff5fae', 'sucette'], ['#1a1d47', '#26326e', '#202a5e', '#31364f', '#3dffd2', '#ff4df3', 'neon']];
 function jeuVoiture(boite, n, cfg, hud, fin) {
   const ton = CIRCUITS[(n - 1) % 4], w = scene3d(boite, ton[0], 210), { s, cam } = w, al = hasard(n * 97 + 5), dif = cfg.diff, rang = (n - 1) >> 2, defi = ['course', 'etoiles', 'portes', 'chrono'][(n - 1) % 4], LARG = 6.4, LONG = 820 + Math.min(rang, 6) * 80 + dif * 60, MAX = 19 + dif * 2.5 + Math.min(n, 16) * .25;
   const f1 = al() * 6, f2 = al() * 6, X = a => (Math.sin(a * .012 + f1) * 24 + Math.sin(a * .029 + f2) * 7) * Math.min(1, Math.max(0, a) / 70), Y = a => (Math.sin(a * .021 + f2) * 2.6 + Math.sin(a * .009) * 3) * Math.min(1, Math.max(0, a) / 60), cap = a => Math.atan2(X(a + 1) - X(a - 1), 2), V = new THREE.Vector3(), pos = (a, u, h = 0, v = new THREE.Vector3()) => { const c = cap(a); return v.set(X(a) + u * Math.cos(c), Y(a) + h, -a + u * Math.sin(c)); };
   const LC = c => new THREE.MeshLambertMaterial({ color: c }), vif = (c, o = {}) => new THREE.MeshBasicMaterial({ color: c, ...o }), ruban = (u0, u1, h, c1, c2, long = 12) => { const p = [], c = [], k1 = new THREE.Color(c1), k2 = new THREE.Color(c2), A = [0, 1, 2, 3].map(() => new THREE.Vector3()); for (let a = -40; a < LONG + 130; a += 3) { pos(a, u0, h, A[0]); pos(a, u1, h, A[1]); pos(a + 3, u0, h, A[2]); pos(a + 3, u1, h, A[3]); for (const i of [0, 1, 2, 1, 3, 2]) { p.push(A[i].x, A[i].y, A[i].z); const z = Math.floor((a + 40) / long) % 2 ? k1 : k2; c.push(z.r, z.g, z.b); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); const o = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: 2 })); o.receiveShadow = true; s.add(o); return o; };
   ruban(-62, 62, -.12, ton[1], ton[2], 18); ruban(-LARG, LARG, 0, ton[3], '#' + new THREE.Color(ton[3]).lerp(new THREE.Color('#fff'), .05).getHexString()); for (const k of [-1, 1]) ruban(k * LARG, k * (LARG + .7), .04, ton[4], ton[5], 3); for (const k of [-1, 1]) ruban(k * 2.1 - .07, k * 2.1 + .07, .03, ton[3], '#ffffff', 6);
   const poser = (o, a, u, h = 0) => { pos(a, u, h, o.position); o.rotation.y = -cap(a); s.add(o); return o; };
+  // Voies de dégagement du circuit et lignes de rive.
+  for (const cote of [-1,1]) {
+    ruban(cote*(LARG+.7), cote*(LARG+3), -.035, '#246ea5', '#246ea5');
+    ruban(cote*(LARG-.13), cote*LARG, .055, '#ffffff', '#ffffff');
+  }
   // Ce qu'il y a sur la route
   const etoiles = [], fleches = [], cones = [], bosses = [], portes = [], horloges = [], gE = new THREE.ExtrudeGeometry(contour('etoile', .6), { depth: .16, bevelSize: .05, bevelThickness: .05, bevelSegments: 1 }), or = new THREE.MeshPhongMaterial({ color: '#ffd12e', emissive: '#a86d00', shininess: 90 }); let k = 0;
   for (let a = 60; a < LONG - 40; a += 27 - dif * 2) { const q = k++ % 6, u = (al() * 2 - 1) * 4; if (q === 0 || q === 3) for (let i = 0; i < 5; i++) etoiles.push({ a: a + i * 3.6, u: u * Math.cos(i * .5), h: 1 }); else if (q === 1) { const c = al() < .5 ? -1 : 1; for (let i = 0; i < 3 + dif; i++) cones.push({ a: a + i * .9, u: c * (1.2 + i * 1.3) }); etoiles.push({ a: a + 1, u: -c * 3.4, h: 1 }); } else if (q === 2) fleches.push({ a, u }); else if (q === 4) { bosses.push({ a, u }); for (let i = 0; i < 3; i++) etoiles.push({ a: a + 7 + i * 4, u, h: 2.6 - Math.abs(i - 1) * .5 }); } else cones.push({ a, u }, { a: a + 10, u: -u }); if (defi === 'portes' && q !== 4) portes.push({ a: a + 13, u: (al() * 2 - 1) * 3.6 }); if (defi === 'chrono' && q % 2) horloges.push({ a: a + 12, u: (al() * 2 - 1) * 4 }); }
@@ -103,7 +123,19 @@ function jeuVoiture(boite, n, cfg, hud, fin) {
   for (const [a, txt] of [[0, 0], [LONG, 1]]) { const g = new THREE.Group(); g.add(pave(.7, 7, .7, LC(ton[4] === '#ffffff' ? '#ff5fae' : ton[4]), -LARG - 1, 3.5, 0), pave(.7, 7, .7, LC(ton[4] === '#ffffff' ? '#ff5fae' : ton[4]), LARG + 1, 3.5, 0)); for (let i = 0; i < 15; i++) for (let j = 0; j < 2; j++) g.add(pave(1, 1, .6, vif((i + j) % 2 ? '#fff' : txt ? '#22252e' : '#57c22d'), i - 7, 6.5 + j, 0)); poser(g, a + 6, 0); }
   // Le décor, en un minimum d'objets pour rester fluide
   const lot = (geo, m, l) => { const o = new THREE.InstancedMesh(geo, m, l.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(); l.forEach(([p, e, rz = 0], i) => o.setMatrixAt(i, M.compose(p, Q.setFromEuler(new THREE.Euler(0, 0, rz)), e))); o.castShadow = true; s.add(o); }, T1 = [], T2 = [], T3 = [], E3 = (a, b = a, c = a) => new THREE.Vector3(a, b, c);
-  for (let i = 0; i < 130; i++) { const a = al() * (LONG + 90) - 10, c = i % 2 ? -1 : 1, u = c * (LARG + 5 + al() * 34), z = .8 + al() * .8, P = pos(a, u, 0); if (ton[6] === 'arbre') { T1.push([P.clone().setY(P.y + z), E3(.35 * z, 2 * z, .35 * z)]); T2.push([P.clone().setY(P.y + 3 * z), E3(1.7 * z)]); T3.push([P.clone().setY(P.y + 4.4 * z), E3(1.1 * z)]); } else if (ton[6] === 'palmier') { T1.push([P.clone().setY(P.y + 2.2 * z), E3(.26 * z, 4.6 * z, .26 * z)]); for (let j = 0; j < 4; j++) T2.push([P.clone().add(V.set(Math.cos(j * 1.57) * 1.1 * z, 4.5 * z, Math.sin(j * 1.57) * 1.1 * z)).clone(), E3(1.4 * z, .28 * z, .7 * z)]); } else if (ton[6] === 'sucette') { T1.push([P.clone().setY(P.y + 1.6 * z), E3(.2 * z, 3.4 * z, .2 * z)]); (i % 3 ? T2 : T3).push([P.clone().setY(P.y + 4 * z), E3(1.4 * z, 1.4 * z, .6 * z)]); } else { T1.push([P.clone().setY(P.y + 3 * z), E3(1.6 * z, 6 * z, 1.6 * z)]); T2.push([P.clone().setY(P.y + 6.6 * z), E3(1.1 * z, .5 * z, 1.1 * z)]); } }
+  // Glissières et tribunes, regroupées par couleur pour limiter les appels de rendu.
+  const blocs = [[],[],[]];
+  for (let a = 0; a <= LONG; a += 3) for (const cote of [-1,1]) {
+    blocs[(a/3)%2].push([pos(a,cote*(LARG+3.3),.42), E3(.55,.95,3.1)]);
+    if (a < 48 || a > LONG-45) {
+      for (let j=0;j<4;j++) blocs[j%2 ? 2 : 0].push([pos(a,cote*(LARG+5+j),.4+j*.48), E3(1,.8+j*.96,3.1)]);
+      blocs[2].push([pos(a,cote*(LARG+7),5.6), E3(5,.25,3.1)]);
+      blocs[2].push([pos(a,cote*(LARG+9),2.7), E3(.18,5.6,.18)]);
+    }
+  }
+  const bloc = new THREE.BoxGeometry(1,1,1);
+  ['#e72e46','#ffffff','#192f50'].forEach((couleur,i)=>lot(bloc,LC(couleur),blocs[i]));
+  for (let i = 0; i < 130; i++) { const a = al() * (LONG + 90) - 10, c = i % 2 ? -1 : 1, u = c * (LARG + 11 + al() * 34), z = .8 + al() * .8, P = pos(a, u, 0); if (ton[6] === 'arbre') { T1.push([P.clone().setY(P.y + z), E3(.35 * z, 2 * z, .35 * z)]); T2.push([P.clone().setY(P.y + 3 * z), E3(1.7 * z)]); T3.push([P.clone().setY(P.y + 4.4 * z), E3(1.1 * z)]); } else if (ton[6] === 'palmier') { T1.push([P.clone().setY(P.y + 2.2 * z), E3(.26 * z, 4.6 * z, .26 * z)]); for (let j = 0; j < 4; j++) T2.push([P.clone().add(V.set(Math.cos(j * 1.57) * 1.1 * z, 4.5 * z, Math.sin(j * 1.57) * 1.1 * z)).clone(), E3(1.4 * z, .28 * z, .7 * z)]); } else if (ton[6] === 'sucette') { T1.push([P.clone().setY(P.y + 1.6 * z), E3(.2 * z, 3.4 * z, .2 * z)]); (i % 3 ? T2 : T3).push([P.clone().setY(P.y + 4 * z), E3(1.4 * z, 1.4 * z, .6 * z)]); } else { T1.push([P.clone().setY(P.y + 3 * z), E3(1.6 * z, 6 * z, 1.6 * z)]); T2.push([P.clone().setY(P.y + 6.6 * z), E3(1.1 * z, .5 * z, 1.1 * z)]); } }
   const cyl = new THREE.CylinderGeometry(1, 1, 1, 8), bou = new THREE.SphereGeometry(1, 12, 9), TT = { arbre: ['#8a5a35', '#3fa34d', '#57bd5e'], palmier: ['#b07a45', '#3fae5a', '#3fae5a'], sucette: ['#ffffff', '#ff5fae', '#5fd0ff'], neon: ['#39407a', '#3dffd2', '#ff4df3'] }[ton[6]]; lot(cyl, LC(TT[0]), T1); lot(bou, ton[6] === 'neon' ? vif(TT[1]) : LC(TT[1]), T2); if (T3.length) lot(bou, LC(TT[2]), T3);
   const nu = []; for (let i = 0; i < 26; i++) nu.push([pos(al() * (LONG + 100), (al() * 2 - 1) * 90, 34 + al() * 16), E3(7 + al() * 6, 2 + al() * 1.5, 4)]); lot(bou, vif(ton[6] === 'neon' ? '#3a3f7d' : '#ffffff', { fog: false, transparent: true, opacity: .85 }), nu);
   // Les voitures
