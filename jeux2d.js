@@ -1,7 +1,58 @@
 // 6 à 8 ans : courir, sauter, attraper les lucioles et atteindre la lanterne.
 const CIELS = [['#39b8c9', '#fde6a8', '#2b8f88', '#1d6b67', '#ff9f43'], ['#f58a5b', '#ffe0a3', '#b9543f', '#8a3a36', '#ffd23f'], ['#4b8fe0', '#d9f1ff', '#4c7bb5', '#345c93', '#ff6b6b'], ['#26346b', '#7c6fb0', '#34407a', '#222a58', '#ffd23f']];
+// Le décor dépend du niveau, sans modifier la graine des plateformes.
+const paysages = [
+  ['Clairière', ...CIELS[0], '#7a4630','#57b947','#8fdb5a'],
+  ['Bois du couchant', ...CIELS[1], '#542d46','#cf4b38','#ffc067'],
+  ['Grotte de cristal','#0b1236','#36579a','#32396c','#191d49','#90fcff','#19224e','#3488bc','#9ffbff'],
+  ['Château de minuit', ...CIELS[3], '#312c50','#786599','#d2cafa'],
+  ['Cimes enneigées', ...CIELS[2], '#39466a','#699ed1','#efffff'],
+  ['Lagune boréale','#08173c','#087c91','#1c5673','#123149','#6dfff2','#152c49','#149893','#81ffdc']
+];
+function horizonForet(x,l,h,cam,t,n,pris,requis) {
+  const monde=(n-1)%paysages.length, base=h*.62;
+  x.save();
+  const forme=(c,...pts)=>{x.beginPath();for(let i=0;i<pts.length;i+=2)x.lineTo(pts[i],pts[i+1]);x.closePath();x.fillStyle=c;x.fill()};
+  if(monde===5){
+    for(let i=0;i<5;i++){
+      x.beginPath();
+      for(let j=0;j<=l+15;j+=15)x.lineTo(j,h*(.2+.026*i+.07*Math.sin(j/130+t*.45+i*.25)));
+      x.strokeStyle=['#7bfff64a','#61ffb54a','#43f4ff4a','#be7aff52','#949aff44'][i];x.lineWidth=16;x.stroke();
+    }
+  }
+  for(let j=-1;j<l/140+2;j++){
+    const i=j+Math.floor(cam*.23/140),a=j*140-(cam*.23)%140,z=62+33*Math.sin(i*42+n);
+    if(monde===1||monde===4){
+      const neige=monde===4;
+      for(let k=0;k<3;k++){
+        const y=base-z-45*k,w=74-13*k;
+        forme(neige?'#275078':'#8c3949',a-w,y+72,a,y-32,a+w,y+72);
+        forme(neige?'#eefaff':'#f38540',a-w*.46,y+16,a,y-32,a+w*.46,y+16,a+6,y+5,a-10,y+19);
+      }
+    }else if(monde===2){
+      for(const d of [0,1]){
+        const y=d?0:base+36,b=y+(d?1:-1)*z*1.65;
+        forme('#233263',a-57,y,a+12,b,a+48,y);
+        forme('#71d8f677',a+12,b,a+48,y,a+20,y);
+      }
+    }else if(monde===3){
+      const b=base-z-37;
+      x.fillStyle='#191932';x.fillRect(a-40,b,80,base-b+40);x.fillRect(a-70,base-42,140,75);
+      forme('#593970',a-52,b,a,b-72,a+52,b);
+      x.fillStyle='#ffa4cb';x.fillRect(a,b-90,2,20);forme('#ff6d9e',a,b-90,a+25,b-85,a,b-80);
+      for(let k=-1;k<=1;k++){const u=a+21*k;x.fillStyle=(i+k+300)%3<3*pris/requis?'#ffde87':'#54598a';x.fillRect(u-4,b+20,8,17);rond(x,u,b+20,4,x.fillStyle)}
+    }else if(monde===5){
+      for(let k=0;k<7;k++){x.fillStyle='#9cfff855';x.fillRect(a+22*Math.sin(t+i+k),base+5*k,10+4*k,2)}
+    }
+  }
+  if(monde===4||monde===1)for(let i=0;i<45;i++){
+    const a=(i*173+cam*.05+24*Math.sin(i+t)+l)%l,b=(i*97+t*(25+i%16))%h;
+    x.fillStyle=monde===4?'#fff9':'#ffd88f99';x.beginPath();x.ellipse(a,b,monde===4?2:5,2,t+i,0,7);x.fill();
+  }
+  x.restore();
+}
 function jeuPlateforme(boite, n, cfg, hud, fin) {
-  const v = toile(boite), x = v.x, al = hasard(n * 131 + 7), T = 46, G = 1900, dif = cfg.diff, pal = CIELS[(n - 1) % 4], sol = [], lucioles = [], betes = [];
+  const v = toile(boite), x = v.x, al = hasard(n * 131 + 7), T = 46, G = 1900, dif = cfg.diff, theme = paysages[(n-1)%paysages.length], pal = theme.slice(1), sol = [], lucioles = [], betes = [];
   let c = 0; const bloc = (a, b, l, h = 12) => sol.push({ a: a * T, b: b * T, l: l * T, h: h * T, fin_: h < 2 });
   bloc(0, 0, 8); c = 8; const morceaux = 3 + Math.min(n, 6) + dif, calme = dif === 0 && n < 3; // pas de piquants dans les deux premiers niveaux faciles
   for (let i = 0; i < morceaux; i++) {
@@ -38,13 +89,15 @@ function jeuPlateforme(boite, n, cfg, hud, fin) {
     cam += (p.a - l * .38 - cam) * Math.min(1, dt * 6); cam = Math.max(0, cam);
     const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, pal[0]); g.addColorStop(.75, pal[1]); x.fillStyle = g; x.fillRect(0, 0, l, h); rond(x, l * .72, h * .26, 58, '#ffffff33'); rond(x, l * .72, h * .26, 42, '#fff4cf');
     for (const [f, y, q, k] of [[.15, .62, pal[2], 190], [.35, .76, pal[3], 150]]) { x.fillStyle = q; x.beginPath(); x.moveTo(0, h); for (let a = 0; a <= l + 12; a += 12) { const w = a + cam * f; x.lineTo(a, h * y - Math.abs(Math.sin(w / k)) * 54 - Math.sin(w / 71) * 14); } x.lineTo(l, h); x.fill(); }
+    horizonForet(x,l,h,cam,t,n,pris,requis);
     x.save(); x.translate(-cam, base);
-    for (const s of sol) { if (s.a + s.l < cam - 60 || s.a > cam + l + 60) continue; boiteR(x, s.a, s.b, s.l, s.h, s.fin_ ? 14 : 12, s.fin_ ? '#9a5b34' : '#7a4630'); if (!s.fin_) { x.fillStyle = '#5f3426'; for (let j = 30; j < s.l - 16; j += 62) { x.beginPath(); x.ellipse(s.a + j, s.b + 58 + j % 40, 13, 8, .3, 0, 7); x.fill(); } }
-      boiteR(x, s.a - 4, s.b - 5, s.l + 8, 17, 9, '#57b947'); x.fillStyle = '#8fdb5a'; x.fillRect(s.a + 4, s.b - 4, s.l - 8, 5); x.fillStyle = '#57b947'; for (let j = 10; j < s.l - 6; j += 24) { x.beginPath(); x.arc(s.a + j, s.b + 11, 8, 0, 3.15); x.fill(); } }
-    for (let j = 0; j < c + 12; j += 7) { const a = j * T + 160, s = sol.find(q => !q.fin_ && a > q.a + 30 && a < q.a + q.l - 30); if (!s || a < cam - 60 || a > cam + l + 60) continue; x.strokeStyle = '#2f8a45'; x.lineWidth = 5; x.beginPath(); x.moveTo(a, s.b); x.quadraticCurveTo(a + 8, s.b - 26, a + 4, s.b - 42); x.stroke(); for (let k = 0; k < 5; k++) rond(x, a + 4 + Math.cos(k * 1.26) * 9, s.b - 46 + Math.sin(k * 1.26) * 9, 7, j % 2 ? '#ff7aa8' : '#fff1b8'); rond(x, a + 4, s.b - 46, 6, pal[4]); }
+    for (const s of sol) { if (s.a + s.l < cam - 60 || s.a > cam + l + 60) continue; boiteR(x, s.a, s.b, s.l, s.h, s.fin_ ? 14 : 12, s.fin_ && theme === paysages[0] ? '#9a5b34' : pal[5]); if (!s.fin_) { x.fillStyle = theme === paysages[0] ? '#5f3426' : '#00000024'; for (let j = 30; j < s.l - 16; j += 62) { x.beginPath(); x.ellipse(s.a + j, s.b + 58 + j % 40, 13, 8, .3, 0, 7); x.fill(); } }
+      boiteR(x, s.a - 4, s.b - 5, s.l + 8, 17, 9, pal[6]); x.fillStyle = pal[7]; x.fillRect(s.a + 4, s.b - 4, s.l - 8, 5); x.fillStyle = pal[6]; for (let j = 10; j < s.l - 6; j += 24) { x.beginPath(); x.arc(s.a + j, s.b + 11, 8, 0, 3.15); x.fill(); } }
+    if (theme === paysages[0] || theme === paysages[1]) for (let j = 0; j < c + 12; j += 7) { const a = j * T + 160, s = sol.find(q => !q.fin_ && a > q.a + 30 && a < q.a + q.l - 30); if (!s || a < cam - 60 || a > cam + l + 60) continue; x.strokeStyle = '#2f8a45'; x.lineWidth = 5; x.beginPath(); x.moveTo(a, s.b); x.quadraticCurveTo(a + 8, s.b - 26, a + 4, s.b - 42); x.stroke(); for (let k = 0; k < 5; k++) rond(x, a + 4 + Math.cos(k * 1.26) * 9, s.b - 46 + Math.sin(k * 1.26) * 9, 7, j % 2 ? '#ff7aa8' : '#fff1b8'); rond(x, a + 4, s.b - 46, 6, pal[4]); }
     for (const u of lucioles) if (!u.ok) { const b = u.b + Math.sin(t * 3 + u.a) * 5; rond(x, u.a, b, 20, '#fff2a050'); rond(x, u.a, b, 10, '#ffe14d'); rond(x, u.a - 3, b - 3, 3.5, '#fff'); x.fillStyle = '#ffffffb0'; x.beginPath(); x.ellipse(u.a - 11, b - 8, 8, 4, .6 + Math.sin(t * 30) * .3, 0, 7); x.ellipse(u.a + 11, b - 8, 8, 4, -.6 - Math.sin(t * 30) * .3, 0, 7); x.fill(); }
     for (const b of betes) if (!b.ko && b.a != null) { x.fillStyle = '#3a2350'; x.beginPath(); for (let k = 0; k <= 6; k++) { const q = Math.PI + k * Math.PI / 6; x.lineTo(b.a + Math.cos(q) * 22, b.b - 8 + Math.sin(q) * 24); x.lineTo(b.a + Math.cos(q + .26) * 33, b.b - 10 + Math.sin(q + .26) * 34); } x.fill(); boiteR(x, b.a - 24, b.b - 18, 48, 18, 9, '#e8664f'); rond(x, b.a - 8, b.b - 13, 5, '#fff'); rond(x, b.a + 8, b.b - 13, 5, '#fff'); rond(x, b.a - 7, b.b - 12, 2.5, '#111'); rond(x, b.a + 9, b.b - 12, 2.5, '#111'); }
     const allume = pris >= requis; x.fillStyle = '#4a2f27'; x.fillRect(but + 18, -118, 9, 118); boiteR(x, but + 18, -124, 46, 8, 4, '#4a2f27'); if (allume) rond(x, but + 56, -92, 46, '#ffe14d55'); boiteR(x, but + 40, -114, 32, 42, 10, allume ? '#ffe14d' : '#8d97a5'); boiteR(x, but + 44, -120, 24, 8, 3, '#2d1d18');
+    if (theme === paysages[2] || theme === paysages[3]) { const rayon = 42 + 68*Math.min(1,pris/requis), lumiere = x.createRadialGradient(p.a,p.b,4,p.a,p.b,rayon); lumiere.addColorStop(0,'#ffec8670'); lumiere.addColorStop(1,'#ffde6400'); rond(x,p.a,p.b,rayon,lumiere); }
     if (invul <= 0 || t * 12 % 2 > 1) squishy(x, p.a, p.b - 2, 21, cfg.perso, cfg.couleur, t, { vy: p.vy, jambes: p.sol ? Math.abs(p.vx) / 300 || .01 : .6, sens: p.sens, content: invul <= 0 });
     x.restore();
   });
