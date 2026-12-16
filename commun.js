@@ -3,15 +3,61 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const hasard = g => () => { g |= 0; g = g + 0x6D2B79F5 | 0; let t = Math.imul(g ^ g >>> 15, 1 | g); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
 function boucle(f) { let on = true, t0 = performance.now(); const g = t => { if (!on) return; const dt = borne((t - t0) / 1000, 0, .05); t0 = t; f(dt, t / 1000); if (on) requestAnimationFrame(g); }; requestAnimationFrame(g); return () => { on = false; }; }
-let sonActif = true, audio = null;
-function son(n = 'ok') {
-  if (!sonActif) return;
-  try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume();
-    const notes = { ok: [660, 880], saut: [300, 520], aie: [220, 140], coup: [180], gagne: [523, 659, 784, 1047], pop: [740] }[n];
-    notes.forEach((hz, i) => { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .09; o.type = 'triangle'; o.frequency.value = hz; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .18); });
-  } catch { /* pas de son : le jeu continue */ }
+/* ---------- sons et musique, fabriqués par le téléphone ---------- */
+let sonActif = true, audio = null, sortie = null, orchestre = null; try { sonActif = localStorage.getItem('levelup-son') !== 'non'; } catch { /* son allumé */ }
+const hz = n => 440 * 2 ** ((n - 69) / 12); // numéro de note vers fréquence
+// Les instruments : marche en direct, et aussi pour enregistrer la musique dans un fichier.
+function instruments(c, vers) {
+  const bruit = c.createBuffer(1, c.sampleRate, c.sampleRate), d = bruit.getChannelData(0), h = hasard(7); for (let i = 0; i < d.length; i++) d[i] = h() * 2 - 1;
+  const echo = c.createDelay(1), retour = c.createGain(), doux = c.createBiquadFilter(); echo.delayTime.value = .31; retour.gain.value = .32; doux.frequency.value = 2400; echo.connect(doux).connect(retour).connect(echo); retour.connect(vers);
+  const env = (t, v, a, l) => { const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + l); return g; };
+  const note = (f, t, l, v, type = 'triangle', { a = .005, vers: f2, filtre, loin, ecart = 0 } = {}) => {
+    const g = env(t, v, a, l); let fin = g; if (filtre) { const q = c.createBiquadFilter(); q.Q.value = 3; q.frequency.setValueAtTime(filtre, t); q.frequency.exponentialRampToValueAtTime(Math.max(120, filtre * .25), t + l); q.connect(g); fin = q; }
+    for (const e of ecart ? [-ecart, ecart] : [0]) { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + l * .8); o.detune.value = e; o.connect(fin); o.start(t); o.stop(t + l + .03); }
+    g.connect(vers); if (loin) { const s = c.createGain(); s.gain.value = loin; g.connect(s).connect(echo); }
+  };
+  const souffle = (t, l, v, f, type = 'highpass', f2) => { const n = c.createBufferSource(), q = c.createBiquadFilter(), g = env(t, v, .003, l); n.buffer = bruit; n.loop = true; q.type = type; q.frequency.setValueAtTime(f, t); if (f2) q.frequency.exponentialRampToValueAtTime(f2, t + l); n.connect(q).connect(g).connect(vers); n.start(t, (t * 7.3) % .8); n.stop(t + l + .03); };
+  return { note, souffle };
 }
+const BRUITAGES = {
+  ok: (i, t) => { i.note(hz(83), t, .1, .1, 'square'); i.note(hz(88), t + .07, .34, .1, 'square', { loin: .4 }); i.note(hz(100), t + .07, .25, .05, 'sine'); },
+  saut: (i, t) => { i.note(230, t, .2, .16, 'triangle', { vers: 620 }); i.souffle(t, .1, .03, 1800); },
+  pop: (i, t) => { i.note(420, t, .12, .2, 'sine', { vers: 1250 }); i.souffle(t, .05, .08, 3000); },
+  coup: (i, t) => { i.note(150, t, .2, .34, 'sine', { vers: 48 }); i.souffle(t, .12, .16, 900, 'lowpass'); },
+  laser: (i, t) => { i.note(980, t, .2, .07, 'sawtooth', { vers: 150, filtre: 4200, ecart: 14 }); i.note(140, t, .14, .22, 'sine', { vers: 60 }); i.souffle(t + .02, .12, .08, 2600, 'bandpass'); },
+  turbo: (i, t) => { i.souffle(t, .55, .16, 500, 'bandpass', 5200); i.note(110, t, .5, .09, 'sawtooth', { vers: 440, filtre: 1800, ecart: 9 }); },
+  aie: (i, t) => { i.note(330, t, .34, .14, 'square', { vers: 82, filtre: 1600 }); i.souffle(t, .14, .12, 700, 'lowpass'); },
+  perdu: (i, t) => [67, 64, 60].forEach((n, k) => i.note(hz(n), t + k * .16, .36, .13, 'triangle', { loin: .3 })),
+  gagne: (i, t) => { [72, 76, 79, 84].forEach((n, k) => i.note(hz(n), t + k * .09, .24, .11, 'square', { loin: .3 })); [72, 76, 79, 88].forEach(n => i.note(hz(n), t + .4, .95, .08, 'triangle', { loin: .5 })); i.souffle(t + .4, .8, .05, 6500); }
+};
+// Une musique par monde. 16 pas par mesure, 8 mesures, puis ça recommence.
+const MUSIQUES = {
+  2: { bpm: 92, accords: [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62], [53, 57, 60], [55, 59, 62]], chant: '7.4.2...4.......6.4.2...1.......5.4.2.0.2.......3...2...0.......7.4.2...4...7...8.6.4...6.......5...4...2.0.....1...2.1.........', // la forêt : kalimba douce
+    pas(i, m, p, t, d, n) { const a = this.accords[m]; if (p % 8 === 0) i.note(hz(a[0] - 12), t, d * 7, .13, 'sine'); if (p % 2 === 0) { const q = a[[0, 2, 1, 2][p / 2 % 4]] + 12; i.note(hz(q), t, .5, .06, 'sine', { loin: .35 }); i.note(hz(q) * 3, t, .08, .015, 'sine'); } if (p % 4 === 2) i.souffle(t, .05, .018, 6000); if (n != null) { i.note(hz(n), t, .75, .085, 'triangle', { loin: .5 }); i.note(hz(n + 12), t, .16, .025, 'sine'); } } },
+  3: { bpm: 118, accords: [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 56, 59]], chant: '7...7.6.7...4...5...5.4.2.......4...4.5.6...8...6.......5.4.2...7...7.6.7...9...8...7.5.4.......5...4...5...6...4...........2...', // Cubéo : néons et synthés
+    pas(i, m, p, t, d, n) { const a = this.accords[m]; if (p % 2 === 0) i.note(hz(a[0] - 24 + (p % 4 === 2 ? 12 : 0)), t, d * 1.8, .15, 'sawtooth', { filtre: 900 }); i.note(hz(a[p % 3] + 12), t, d * 1.3, .022, 'square', { loin: .3 }); if (p === 0) a.forEach(q => i.note(hz(q), t, d * 15, .022, 'sawtooth', { a: .12, filtre: 1500, ecart: 8 })); if (p % 8 === 0) i.note(150, t, .24, .32, 'sine', { vers: 42 }); if (p % 8 === 4) { i.souffle(t, .16, .12, 1500, 'bandpass'); i.note(210, t, .1, .08, 'triangle', { vers: 120 }); } if (p % 4 === 2) i.souffle(t, .05, .045, 8000); if (n != null) i.note(hz(n), t, .42, .05, 'square', { filtre: 3600, loin: .45 }); } },
+  4: { bpm: 134, accords: [[52, 55, 59], [52, 55, 59], [48, 52, 55], [50, 54, 57], [52, 55, 59], [55, 59, 62], [48, 52, 55], [47, 50, 54]], chant: '4.......7...6...4.......2...4...5.......4...2...3.......5...3...4...4...7.......9...8...6...4...5.......7...5...3.......3.2.1...', // Storm Rush : électro, plus sombre
+    pas(i, m, p, t, d, n) { const a = this.accords[m]; if ('1..1..1.1..1..11'[p] === '1') i.note(hz(a[0] - 12), t, d * 1.6, .17, 'sawtooth', { filtre: 620 + 420 * Math.sin((m * 16 + p) / 10), ecart: 11 }); if (p % 4 === 0) i.note(165, t, .22, .38, 'sine', { vers: 40 }); if (p % 8 === 4) i.souffle(t, .2, .16, 1800, 'bandpass'); i.souffle(t, p % 4 === 2 ? .09 : .03, p % 4 === 2 ? .06 : .022, 9000); if (p === 0 || p === 6 || p === 10) a.forEach(q => i.note(hz(q + 12), t, .2, .024, 'sawtooth', { filtre: 3000, ecart: 10, loin: .4 })); if (n != null) i.note(hz(n + 12), t, .34, .042, 'sawtooth', { filtre: 4200, loin: .5, ecart: 6 }); } }
+};
+const GAMME = { 2: [60, 62, 64, 65, 67, 69, 71, 72, 74, 76], 3: [69, 71, 72, 74, 76, 77, 79, 81, 83, 84], 4: [64, 66, 67, 69, 71, 72, 74, 76, 78, 79] };
+function jouerPas(inst, k, pas, t) { const z = MUSIQUES[k], x = z.chant[pas % 128]; z.pas(inst, (pas >> 4) % 8, pas % 16, t, 15 / z.bpm, /\d/.test(x) && (pas / 128 | 0) % 2 === 0 ? GAMME[k][+x] : null); }
+function preparerSon() {
+  if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); const c = audio.createDynamicsCompressor(); c.connect(audio.destination); sortie = audio.createGain(); sortie.connect(c); orchestre = instruments(audio, sortie); }
+  if (audio.state !== 'running') audio.resume(); return audio;
+}
+function son(n = 'ok') { if (!sonActif) return; try { const c = preparerSon(); BRUITAGES[n](orchestre, c.currentTime + .005); } catch { /* pas de son : le jeu continue */ } }
+let morceau = null, monde = 0;
+function musique(k) {
+  arreterMusique(); monde = k; if (!sonActif || !MUSIQUES[k]) return;
+  try {
+    const c = preparerSon(), g = c.createGain(); g.gain.value = .62; g.connect(sortie); const inst = instruments(c, g), d = 15 / MUSIQUES[k].bpm; let pas = 0, t = c.currentTime + .12;
+    const avance = () => { if (c.state !== 'running') return; if (t < c.currentTime - .1) t = c.currentTime + .05; while (t < c.currentTime + .3) { jouerPas(inst, k, pas++, t); t += d; } };
+    avance(); morceau = { g, minuteur: setInterval(avance, 80) };
+  } catch { /* sans musique */ }
+}
+function arreterMusique() { monde = 0; if (!morceau) return; const { g, minuteur } = morceau; morceau = null; clearInterval(minuteur); g.gain.setTargetAtTime(0, audio.currentTime, .08); setTimeout(() => g.disconnect(), 700); }
+function reglerSon(oui) { sonActif = oui; try { localStorage.setItem('levelup-son', oui ? 'oui' : 'non'); } catch { /* non retenu */ } const k = monde; if (oui) { if (k) musique(k); } else { arreterMusique(); monde = k; } }
+document.addEventListener('visibilitychange', () => { if (!audio) return; if (document.hidden) audio.suspend(); else audio.resume(); });
 // Manette : stick à gauche, vue à droite, boutons. Le clavier marche aussi (flèches ou ZQSD, espace, E).
 function manette(boite, { stick, boutons }) {
   const e = { x: 0, y: 0, saut: false, act: false, vue: 0 }, touches = new Set(), fin = new AbortController(), o = { signal: fin.signal };
