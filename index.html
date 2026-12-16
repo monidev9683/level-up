@@ -3,12 +3,12 @@
 <meta name="claude:search" content="Level Up est un jeu de missions du quotidien pour les enfants de 6 à 12 ans. Chaque vraie tâche faite (dents, habits, devoirs) se prouve en photo et ouvre un niveau de jeu. Trois mondes selon l'âge : plateforme, cubes en 3D, île d'aventure. Un espace parent avec code sert à valider les photos et à fixer la récompense du mois.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone-180.png"><meta name="apple-mobile-web-app-title" content="Level Up"><meta name="theme-color" content="#1746b8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Barlow+Condensed:ital,wght@0,600;1,800&family=Lilita+One&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Barlow+Condensed:ital,wght@0,600;1,800&family=Lilita+One&family=Russo+One&display=swap">
 <style>
 :root{color-scheme:light;--fond:#ffd84d;--sol:#7bd06f;--encre:#1d2b4f;--carte:#fffdf4;--accent:#f2463c;--sur:#fff;--ok:#1f8a4c;--r:26px;--titre:'Baloo 2';--texte:'Baloo 2'}
 body[data-m="2"]{--fond:#ffb04a;--sol:#2b8f88;--encre:#3b1d2a;--carte:#fff6e3;--accent:#c8371f;--r:16px;--titre:'Lilita One'}
-body[data-m="3"]{--fond:#8fd3ff;--sol:#5fae3f;--encre:#22301c;--carte:#f4f1e6;--accent:#b4451c;--r:0px;--titre:'Pixelify Sans'}
-body[data-m="4"]{--fond:#12b5c9;--sol:#0c2440;--encre:#0c2440;--carte:#fff;--accent:#d81b60;--r:4px;--titre:'Barlow Condensed'}
+body[data-m="3"]{--fond:#2a1873;--sol:#160b45;--encre:#fff;--carte:#3d2a9a;--accent:#ff5df4;--sur:#1a0a45;--r:0px;--titre:'Russo One'}
+body[data-m="4"]{--fond:#121822;--sol:#1b2330;--encre:#e9eef5;--carte:#1d2633;--accent:#2563eb;--r:3px;--titre:'Barlow Condensed'}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:var(--fond);color:var(--encre);font:500 17px/1.4 var(--texte),system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.gros{font-family:var(--titre),var(--texte),sans-serif;line-height:1.05;margin:0;font-weight:800}body[data-m="2"] :is(h1,h2,h3,.gros){font-weight:400}body[data-m="4"] :is(h1,h2,h3,.gros){font-style:italic}
@@ -22,7 +22,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .page{max-width:1000px;margin:auto;padding:18px 16px 40px}.tete{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:14px}.tete div{display:flex;gap:8px}
 .mondes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:18px}
 .monde{position:relative;display:block;width:100%;height:226px;overflow:hidden;text-align:left;padding:0;border:5px solid #fff;background:#fff}.monde svg{position:absolute;inset:0;width:100%;height:calc(100% - 62px)}.monde span{position:absolute;left:0;bottom:0;right:0;padding:9px 14px;background:#fff;color:#1d2b4f;font-size:16px}.monde b{display:block;font-size:25px;line-height:1.05}.monde[aria-pressed=true]{border-color:#1d2b4f}.monde[aria-pressed=true] span{background:#1d2b4f;color:#fff}
-.m2{border-radius:16px}.m2 b{font-family:'Lilita One';font-weight:400}.m3 b{font-family:'Pixelify Sans'}.m4{border-radius:4px}.m4 b{font-family:'Barlow Condensed';font-style:italic;font-size:30px;font-weight:800}
+.m2{border-radius:16px}.m2 b{font-family:'Lilita One';font-weight:400}.m3 b{font-family:'Russo One';font-weight:400}.m4{border-radius:4px}.m4 b{font-family:'Barlow Condensed';font-style:italic;font-size:30px;font-weight:800}
 .info{background:var(--carte);border-radius:var(--r);padding:16px;margin-top:16px;display:grid;gap:12px;justify-items:start}
 .logo{display:flex;align-items:center;gap:6px;padding:0}.logo canvas{width:84px;height:84px;touch-action:manipulation}
 </style>
@@ -53,7 +53,7 @@ label.b{display:inline-flex;align-items:center;justify-content:center;cursor:poi
 </style>
 <section id="mission" class="plein" hidden aria-label="Mission"></section>
 <style>
-#parent{background:#f3f4ee;color:#1d2b4f;--encre:#1d2b4f;--carte:#fff;--accent:#1d5fbf;--r:12px;--titre:'Baloo 2'}#parent .page{max-width:760px}.onglets{display:flex;gap:6px;overflow-x:auto;margin-bottom:18px}.onglets button{flex:none;min-height:46px;padding:8px 16px;border-radius:12px;background:#fff;font-weight:700}.onglets [aria-pressed=true]{background:#1d2b4f;color:#fff}
+#parent{background:#f3f4ee;color:#1d2b4f;--encre:#1d2b4f;--carte:#fff;--accent:#1d5fbf;--r:12px;--titre:'Baloo 2'}#parent .page{max-width:760px;padding-top:0}#parent .tete{position:sticky;top:0;z-index:3;background:#f3f4ee;padding:14px 0 10px;margin:0}#parent .chiffres{font-size:26px!important;letter-spacing:.3em}#parent .pret{background:#dff3e6}.onglets{display:flex;gap:6px;overflow-x:auto;margin-bottom:18px}.onglets button{flex:none;min-height:46px;padding:8px 16px;border-radius:12px;background:#fff;font-weight:700}.onglets [aria-pressed=true]{background:#1d2b4f;color:#fff}
 #parent .fiche{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;display:grid;gap:12px}#parent label:not(.b){display:grid;gap:4px;font-weight:700;font-size:16px}#parent input:not([type=checkbox]):not(.cache),#parent select{width:100%;min-height:48px;border:2px solid #9aa3b8;border-radius:10px;padding:8px 10px;background:#fff;font-weight:500}#parent .coche{grid-template-columns:28px 1fr;align-items:center;gap:10px;min-height:44px}#parent input[type=checkbox]{width:26px;height:26px;accent-color:#1d5fbf}.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}.preuve{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;align-items:center}.preuve img{width:100%;border-radius:10px;display:block}#parent .page>h3{margin:20px 0 10px}#parent details.fiche{display:block;padding:8px 14px}details form{padding:10px 0}details summary{min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700}details summary small{margin-left:auto}.rouge{color:#b3261e}
 #parent .rang{justify-content:flex-start}#parent .b{font-size:18px}#note{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20;background:#1d2b4f;color:#fff;padding:12px 20px;border-radius:14px;width:max-content;max-width:calc(100vw - 32px);text-align:center;border:3px solid #fff}
 </style>
@@ -63,6 +63,24 @@ label.b{display:inline-flex;align-items:center;justify-content:center;cursor:poi
 .jours{display:flex;flex-wrap:wrap;gap:8px}#parent .jours label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:2px solid #9aa3b8;border-radius:10px}
 .idees{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px}.idee{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:56px;padding:6px;border:2px solid #cdd3e0;border-radius:12px;font-weight:700}.idee .ic{width:44px;height:44px;border-radius:10px;background:#8fd3ff;display:grid;place-items:center}.idee svg{width:32px}.idee:disabled{opacity:.4}
 </style>
+<style>
+/* 8 à 10 ans : néons */
+body[data-m="3"] :is(h1,h2,h3,.gros){font-weight:400}body[data-m="3"] #vue h1{color:#c6ff3d}body[data-m="3"] :is(.pas,.but,.info,.moments button){box-shadow:inset 0 0 0 3px #3dffd2}body[data-m="3"] .moments [aria-pressed=true],body[data-m="3"] .pas.jeu{background:#c6ff3d;color:#1a0a45;box-shadow:none}
+body[data-m="3"] .pas .ic{background:#1a0d50}body[data-m="3"] .pas.jeu .ic{background:#1a0a45}body[data-m="3"] .pas.fait{background:#0d6b52;color:#fff}body[data-m="3"] .jauge{background:#1a0d50}body[data-m="3"] .b.clair{background:#1a0d50;color:#fff;box-shadow:inset 0 0 0 3px #3dffd2}body[data-m="3"] .b.vert{background:#c6ff3d;color:#1a0a45}body[data-m="3"] #mission{background:#1a0d50}
+body[data-m="3"] .hud>*{background:#160b45e6;color:#fff;box-shadow:inset 0 0 0 3px #3dffd2}body[data-m="3"] .actions button{background:#ff5df4;color:#1a0a45}body[data-m="3"] .actions button+button{background:#c6ff3d;color:#1a0a45}.monde.m3{border-color:#ff4df3}.monde.m3 span{background:#1d1152;color:#fff}.monde.m3[aria-pressed=true]{border-color:#c6ff3d}
+#parent .b{color:#fff!important}
+/* 10 à 12 ans : métal sombre */
+body[data-m="4"]{--acier:linear-gradient(160deg,#2c384a,#171e29 70%);--chrome:linear-gradient(105deg,#aeb9c7,#f3f7fb 45%,#9aa7b7)}
+body[data-m="4"] #vue h1{background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.1em}
+body[data-m="4"] :is(.pas,.but,.info,.moments button){background:var(--acier);box-shadow:inset 0 0 0 1px #ffffff24,0 4px 10px #0006}body[data-m="4"] .moments [aria-pressed=true],body[data-m="4"] .pas.jeu{background:var(--chrome);color:#0f1520}body[data-m="4"] .pas.fait{background:linear-gradient(160deg,#23644a,#143a2b);color:#fff}
+body[data-m="4"] .pas .ic{background:#0d131c;border-radius:3px}body[data-m="4"] .pas.jeu .ic{background:var(--accent)}body[data-m="4"] .jauge{background:#ffffff1f}body[data-m="4"] .jauge i{background:var(--chrome)}body[data-m="4"] .decor .art{opacity:.4}
+body[data-m="4"] .b{box-shadow:inset 0 1px #ffffff59,0 3px 0 #0006;background:linear-gradient(180deg,#3b78f5,#1d4fc4)}body[data-m="4"] .b.clair{background:var(--acier);color:#e9eef5;box-shadow:inset 0 0 0 1px #ffffff3d}body[data-m="4"] .b.vert{background:linear-gradient(180deg,#25885c,#16613f)}
+body[data-m="4"] #mission{background:linear-gradient(#1b2330,#0c1118)}body[data-m="4"] .hud>*{background:#0d131ce6;color:#eef3f9;box-shadow:inset 0 0 0 1px #ffffff38}body[data-m="4"] .voile>div{background:linear-gradient(160deg,#2c384a,#141b26);box-shadow:inset 0 0 0 1px #ffffff38}
+body[data-m="4"] .actions button{background:linear-gradient(160deg,#3a475a,#151c27);border:2px solid #c9d3df}body[data-m="4"] .actions button+button{background:linear-gradient(160deg,#3b78f5,#173f9c)}
+.monde.m4{border-color:#aeb9c7;background:#151c27}.monde.m4 span{background:linear-gradient(105deg,#1d2633,#303d50);color:#eef3f9}.monde.m4 b{color:#fff}.monde.m4[aria-pressed=true]{border-color:#fff}
+#parent .b.clair{background:#fff!important;color:#1d2b4f!important}#parent{--fond:#8fd3ff}#parent .b.vert{background:#1f7a46!important}#parent .b:not(.clair):not(.vert){background:#1d5fbf!important}
+</style>
+<style>.voile{display:flex!important}.voile>div{margin:auto}h1{font-size:clamp(28px,8.2vw,56px)}</style>
 <section id="accueil" class="plein" hidden aria-label="Bienvenue"></section>
 <div id="note" role="status" hidden></div>
 <script src="installer.js"></script><script src="commun.js"></script><script src="jeux2d.js"></script>
